@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buraco – Pass &amp; Play</title>
+<meta name="theme-color" content="#0a3219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2314532d%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-size=%2742%27 text-anchor=%27middle%27 fill=%27%23f5c542%27%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#hand">Skip to your hand</a>
+<noscript><p style="padding:16px;color:#fff">Buraco needs JavaScript to run.</p></noscript>
+
+<header class="topbar">
+  <h1>Buraco</h1>
+  <p id="turn-info" class="turn-info"></p>
+  <div id="scoreboard" class="scoreboard" aria-label="Scores"></div>
+  <div class="top-actions">
+    <button id="btn-rules" class="btn alt" type="button">How to Play</button>
+    <button id="btn-new" class="btn alt" type="button">New game</button>
+  </div>
+</header>
+
+<main>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section class="table" aria-label="Card table">
+    <div class="piles">
+      <div class="pilebox"><h2>Draw pile</h2><div id="draw-pile" class="pile"></div></div>
+      <div class="pilebox"><h2>Discard pile</h2><div id="discard-pile" class="pile"></div></div>
+    </div>
+    <section id="melds-0" class="melds" aria-label="Player 1 melds"></section>
+    <section id="melds-1" class="melds" aria-label="Player 2 melds"></section>
+  </section>
+
+  <section class="handarea" aria-labelledby="hand-title">
+    <h2 id="hand-title">Hand hidden</h2>
+    <p id="stash-info" class="muted"></p>
+    <div id="hand" class="hand" role="group" aria-label="Your cards"></div>
+    <div id="controls" class="controls" role="toolbar" aria-label="Actions" hidden>
+      <button id="act-draw" class="btn" type="button">Draw card</button>
+      <button id="act-take" class="btn" type="button">Take discard pile</button>
+      <button id="act-meld" class="btn" type="button">Create meld</button>
+      <button id="act-extend" class="btn" type="button">Extend selected meld</button>
+      <button id="act-discard" class="btn" type="button">Discard</button>
+      <button id="act-clear" class="btn alt" type="button">Clear selection</button>
+      <span class="sep" role="separator"></span>
+      <button id="mv-left" class="btn alt" type="button" aria-label="Move selected cards left">◀</button>
+      <button id="mv-right" class="btn alt" type="button" aria-label="Move selected cards right">▶</button>
+      <button id="sort-suit" class="btn alt" type="button">Sort by suit</button>
+      <button id="sort-rank" class="btn alt" type="button">Sort by rank</button>
+    </div>
+  </section>
+</main>
+
+<div id="pass" class="overlay opaque" role="dialog" aria-modal="true" aria-labelledby="pass-title" hidden>
+  <div class="panel center">
+    <h2 id="pass-title"></h2>
+    <p id="pass-msg"></p>
+    <p>Make sure the other player is not looking, then tap the button.</p>
+    <button id="btn-reveal" class="btn big" type="button"></button>
+  </div>
+</div>
+
+<div id="round-end" class="overlay" role="dialog" aria-modal="true" aria-labelledby="re-title" hidden>
+  <div class="panel">
+    <h2 id="re-title"></h2>
+    <div id="re-table"></div>
+    <button id="btn-next" class="btn big" type="button">Start next round</button>
+  </div>
+</div>
+
+<div id="game-over" class="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title" hidden>
+  <div class="panel">
+    <h2 id="go-title"></h2>
+    <div id="go-table"></div>
+    <button id="btn-again" class="btn big" type="button">Play again</button>
+  </div>
+</div>
+
+<div id="rules" class="overlay" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+  <div class="panel">
+    <h2 id="rules-title">How to Play</h2>
+    <h3>Goal</h3>
+    <p>Play rounds until a player reaches 2,100 points. The higher total wins (a tie plays another round).</p>
+    <h3>Setup</h3>
+    <p>Two 52-card decks plus 4 jokers (108 cards). Each player gets 11 cards in hand and a separate face-down stash of 11. The rest is the draw pile. The discard pile starts empty. 2s and jokers are wild.</p>
+    <h3>Your turn</h3>
+    <ol>
+      <li>Draw a card <em>or</em> take the whole discard pile.</li>
+      <li>Create melds (select 3+ cards, then <strong>Create meld</strong>) or extend your own (tap a meld, select cards, then <strong>Extend selected meld</strong>).</li>
+      <li>Discard one card to end your turn. Then pass the device.</li>
+    </ol>
+    <h3>Melds</h3>
+    <ul>
+      <li><strong>Sets:</strong> same rank. <strong>Sequences:</strong> consecutive cards of one suit. Aces go low or high, with no wrap-around (Q-K-A is fine, K-A-2 is not).</li>
+      <li>Every meld needs at least two natural cards, and no more than one wild per two naturals. A 2 is natural only in its own suit at the 2 position of a sequence.</li>
+      <li>You may only extend your own melds, and only one set per rank.</li>
+      <li>7+ cards is a <strong>Buraco</strong>: +500 if clean (no wilds), +300 if dirty.</li>
+    </ul>
+    <h3>Points</h3>
+    <p>3–7 = 5, 8–K = 10, Ace = 20, 2 = 20, Joker = 50.</p>
+    <h3>House rules used in this game</h3>
+    <ul>
+      <li>You may take the discard pile only if its top card can be used immediately in a legal meld (from your hand or an existing meld). You must then use that card before discarding.</li>
+      <li>When your original hand is empty you take your stash at once, with no discard needed, and keep playing. You must have taken your stash before going out.</li>
+      <li>Going out gives +100. A 7-card meld is not required to go out.</li>
+      <li>At round end, cards left in both players' hands and stashes are deducted.</li>
+      <li>If the draw pile runs out, you may take the discard pile if eligible; otherwise the round ends.</li>
+    </ul>
+    <h3>Privacy and controls</h3>
+    <p>Only the active player's hand is shown. After each turn a full-screen "Pass the device" screen appears. Tap cards (or press Enter/Space) to select them. Drag cards to rearrange on desktop, or use ◀ ▶ and the sort buttons. Rearranging is never a game action.</p>
+    <button id="rules-close" class="btn big" type="button">Close</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
